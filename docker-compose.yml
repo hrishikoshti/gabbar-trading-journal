@@ -1,0 +1,13 @@
+services:
+  gabbar:
+    build: .
+    container_name: gabbar
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    volumes:
+      # Maps your local ./data folder into /app/data inside the container
+      # so journal.db (and its WAL files) survive container restarts
+      - ./data:/app/data
+    restart: unless-stopped

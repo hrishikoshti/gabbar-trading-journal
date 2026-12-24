@@ -1,0 +1,19 @@
+{
+  "name": "sepa-quest-journal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SEPA Quest — a self-hosted, offline-capable, Mario-themed trading journal. SQLite database, zero cloud dependency.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.9.0",
+    "chart.js": "^4.4.0",
+    "express": "^5.2.1"
+  }
+}
