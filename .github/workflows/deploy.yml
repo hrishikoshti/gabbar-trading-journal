@@ -58,7 +58,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -T 10 -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$EC2_USER@$EC2_HOST" << 'REMOTE_EOF'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$EC2_USER@$EC2_HOST" 'bash -s' << 'REMOTE_EOF'
             set -euo pipefail
             cd ~/gabbar-trading-journal
             git pull --ff-only origin main
@@ -76,4 +76,4 @@ jobs:
             echo "Production health check failed!"
             docker compose logs --tail=50
             exit 1
-          REMOTE_EOF
+           REMOTE_EOF
