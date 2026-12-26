@@ -1,0 +1,21 @@
+{
+  "name": "gabbar-trading-journal",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GABBAR v2.0 — Production PostgreSQL Swing Trading Journal with Chronological Weighted-Average Pyramiding, Live Risk Telemetry & SEPA Quest Gamification.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node scripts/test-accounting.js",
+    "migrate": "node src/config/migrate.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.7",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

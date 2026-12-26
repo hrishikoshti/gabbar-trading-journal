@@ -1,7 +1,12 @@
 node_modules/
-data/
-*.log
-.DS_Store
 .env
-README.md
+.env.*
+!.env.example
+data/
+backups/*.dump
+backups/*.sql
+backups/*.gz
 *.pem
+gittoken
+.DS_Store
+npm-debug.log*

@@ -1,4 +1,4 @@
-name: CI/CD Deploy GABBAR
+name: CI/CD Deploy GABBAR v2
 
 on:
   push:
@@ -11,23 +11,50 @@ concurrency:
 
 jobs:
   ci-build-and-test:
-    name: CI - Build & Health Smoke-Test
+    name: CI - Unit Tests, Docker Build & Postgres Smoke-Test
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: gabbar_ci
+          POSTGRES_USER: gabbar_ci
+          POSTGRES_PASSWORD: ci_password_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gabbar_ci -d gabbar_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Accounting & Risk Unit Tests
+        run: npm test
+
       - name: Build Docker image
         run: docker build -t gabbar:ci .
 
-      - name: Smoke-test /health endpoint
+      - name: Smoke-test container against Postgres 18 (/health)
         run: |
-          docker run -d --name gabbar-ci -p 127.0.0.1:3000:3000 gabbar:ci
-          for i in $(seq 1 15); do
+          docker run -d --name gabbar-ci --network host \
+            -e PORT=3000 \
+            -e DATABASE_URL=postgresql://gabbar_ci:ci_password_only@127.0.0.1:5432/gabbar_ci \
+            -e DATABASE_ADMIN_URL=postgresql://gabbar_ci:ci_password_only@127.0.0.1:5432/gabbar_ci \
+            gabbar:ci
+          for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:3000/health; then
               echo ""
-              echo "CI health check passed!"
+              echo "CI Postgres + Express health check passed!"
               exit 0
             fi
             sleep 2
@@ -61,11 +88,12 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$EC2_USER@$EC2_HOST" 'bash -s' << 'REMOTE_EOF'
             set -euo pipefail
             cd ~/gabbar-trading-journal
+            test -f .env || { echo "Missing .env on EC2! Copy .env.example first."; exit 1; }
             git pull --ff-only origin main
             docker compose up --build -d
             docker image prune -f
 
-            for i in $(seq 1 15); do
+            for i in $(seq 1 20); do
               if curl -fsS http://127.0.0.1:3000/health; then
                 echo ""
                 echo "Production health check passed!"
@@ -74,6 +102,6 @@ jobs:
               sleep 2
             done
             echo "Production health check failed!"
-            docker compose logs --tail=50
+            docker compose logs --tail=60
             exit 1
-           REMOTE_EOF
+          REMOTE_EOF

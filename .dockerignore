@@ -1,5 +1,11 @@
 node_modules
-data
 .git
-.gitignore
-*.log
+.github
+.env
+.env.*
+data
+backups
+*.pem
+gittoken
+README.md
+SETUP_GUIDE.md

@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+backups/*.dump
+backups/*.sql
+backups/*.gz
+*.pem
+gittoken
+.DS_Store
+npm-debug.log*
