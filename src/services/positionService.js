@@ -1,11 +1,18 @@
 import { pool, withTransaction } from '../config/db.js';
 import { replayPosition, round2, round4 } from './accounting.js';
 import { recordGamificationEvents } from './gamification.js';
+import { prepareSizing, saveSizing } from './sizing.js';
+
+const detailSql = `SELECT v.*, to_jsonb(s) AS entry_sizing FROM v_position_summary v
+  LEFT JOIN entry_sizing s ON s.position_id=v.id WHERE v.id=$1`;
 
 async function getRules(client) {
   const { rows } = await client.query(`SELECT key, value FROM app_settings`);
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
+    account_capital: Number(map.account_capital ?? 500000),
+    max_risk_per_trade_pct: Number(map.max_risk_per_trade_pct ?? 1.5),
+    max_portfolio_heat_pct: Number(map.max_portfolio_heat_pct ?? 6),
     accountCapital: Number(map.account_capital ?? 500000),
     maxStopPct: Number(map.max_stop_pct ?? 8),
     maxPivotExtPct: Number(map.max_pivot_ext_pct ?? 5)
@@ -96,7 +103,7 @@ export async function listPositions({ status, search } = {}) {
 export async function getPositionDetail(positionId) {
   const [{ rows: posRows }, { rows: executions }, { rows: events }, { rows: settings }] =
     await Promise.all([
-      pool.query(`SELECT * FROM v_position_summary WHERE id = $1`, [positionId]),
+      pool.query(detailSql, [positionId]),
       pool.query(`SELECT * FROM executions WHERE position_id = $1 ORDER BY executed_at ASC, id ASC`, [positionId]),
       pool.query(`SELECT * FROM position_events WHERE position_id = $1 ORDER BY created_at DESC, id DESC`, [positionId]),
       pool.query(`SELECT value FROM app_settings WHERE key = 'account_capital'`)
@@ -120,6 +127,8 @@ export async function getPositionDetail(positionId) {
  */
 export async function createPosition(payload) {
   return withTransaction(async (client) => {
+    // Serialize concurrent entries so the second sees the first one's heat.
+    await client.query('SELECT pg_advisory_xact_lock(74004)');
     const rules = await getRules(client);
     const symbol = String(payload.symbol || '').trim().toUpperCase();
     const qty = Number(payload.qty);
@@ -136,6 +145,7 @@ export async function createPosition(payload) {
     if (fees < 0) throw Object.assign(new Error('Fees cannot be negative.'), { status: 400 });
 
     const initialRisk = Math.max(0, qty * (price - initialStop));
+    const sizing = await prepareSizing(client, payload, rules);
 
     const { rows: [pos] } = await client.query(
       `INSERT INTO positions
@@ -160,6 +170,7 @@ export async function createPosition(payload) {
       ]
     );
 
+    await saveSizing(client, pos.id, sizing);
     const { rows: [exec] } = await client.query(
       `INSERT INTO executions
         (position_id, action, tranche_num, qty, price, fees, note, broker_order_id, executed_at)
@@ -632,11 +643,11 @@ export async function updateExecution(executionId, payload) {
 }
 
 async function getPositionDetailInTx(client, positionId, capital) {
-  const [{ rows: [p] }, { rows: executions }, { rows: events }] = await Promise.all([
-    client.query(`SELECT * FROM v_position_summary WHERE id = $1`, [positionId]),
-    client.query(`SELECT * FROM executions WHERE position_id = $1 ORDER BY executed_at ASC, id ASC`, [positionId]),
-    client.query(`SELECT * FROM position_events WHERE position_id = $1 ORDER BY created_at DESC, id DESC`, [positionId])
-  ]);
+  const { rows: [p] } = await client.query(detailSql, [positionId]);
+  const { rows: executions } = await client.query(
+    'SELECT * FROM executions WHERE position_id = $1 ORDER BY executed_at ASC, id ASC', [positionId]);
+  const { rows: events } = await client.query(
+    'SELECT * FROM position_events WHERE position_id = $1 ORDER BY created_at DESC, id DESC', [positionId]);
   return {
     ...p,
     position_weight_pct: capital > 0 ? round2((Number(p.open_exposure || 0) / capital) * 100) : 0,

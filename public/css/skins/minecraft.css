@@ -1,0 +1,112 @@
+[data-skin='minecraft'] {
+  --heading: 'Jersey 10', Rupee, Display, sans-serif;
+  --title: 'Jersey 10', Rupee, Condensed, sans-serif;
+  --body: 'Pixelify Sans', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 400;
+  --body-weight: 400;
+  --headline-size: clamp(56px, 6.8vw, 110px);
+  --small-display: 26px;
+  --compact-display: 20px;
+  --wordmark: 37px;
+  --nav-size: 21px;
+  --label-space: .035em;
+  --art: url(../../assets/minecraft.webp);
+  --bg: #242526;
+  --head: #242722;
+  --panel: #373937;
+  --line: #555953;
+  --surface: #505451;
+  --accent: #9bf339;
+  --medal: #3c9718;
+  --muted: #d4d6cc;
+  --gain: #68fdb2;
+  --loss: #ff8585;
+  --btn: 0;
+  --radius: 0;
+  & body {
+    background:
+      repeating-conic-gradient(#ffffff07 0 25%, #00000006 0 50%) 0 0/26px 34px,
+      var(--bg);
+  }
+  & header {
+    background:
+      repeating-linear-gradient(#34251cc9 0 14px, #1e1511 14px 16px),
+      repeating-linear-gradient(90deg, #80482d 0 72px, #56311e 72px 75px);
+  }
+  & .hero,
+  & .campaign {
+    image-rendering: pixelated;
+  }
+  & .panel,
+  & button.primary,
+  & .banner,
+  & .trade-actions button {
+    border: 3px solid black;
+    box-shadow:
+      inset 3px 3px #ffffff42,
+      inset -4px -4px #0005;
+  }
+  & .panel:not(.hero) {
+    background:
+      repeating-conic-gradient(#ffffff04 0 25%, transparent 0 50%) 0 0/16px 16px,
+      var(--panel);
+  }
+  & .hero h2,
+  & h1,
+  & h2,
+  & .brand {
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    text-shadow: 2px 3px #111;
+  }
+  & .hero h2 {
+    font-size: clamp(20px, 2.7vw, 39px);
+    max-width: 8em;
+  }
+  & .xp .track {
+    height: 12px;
+    mask: none;
+    border: 2px solid #090e04;
+    box-shadow: 0 0 9px #68ef323d;
+  }
+  & .xp i {
+    background: repeating-linear-gradient(90deg, #78ee19 0 12px, #459514 12px 14px);
+  }
+  & .stars {
+    color: var(--line);
+    white-space: nowrap;
+    width: auto;
+    font-size: clamp(13px, 7cqw, 23px);
+  }
+  & .lit {
+    color: #ff6060;
+    text-shadow: 2px 2px #111;
+  }
+  & #notices {
+    left: auto;
+    right: 16px;
+    top: 15px;
+    bottom: auto;
+    translate: none;
+  }
+  & .banner {
+    position: static;
+    translate: none;
+    max-width: min(390px, 90vw);
+    text-align: left;
+  }
+  & .banner strong {
+    font-size: 23px;
+  }
+  @media (max-width: 550px) {
+    & .toolbar h1 {
+      font-size: 16px;
+    }
+    & .campaign-head h2 {
+      font-size: 17px;
+    }
+    & .range-key {
+      font-size: 10px;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+[data-skin='cyberpunk'] {
+  --heading: 'Tomorrow', Rupee, Display, sans-serif;
+  --title: 'Rajdhani', Rupee, Condensed, sans-serif;
+  --body: 'Rajdhani', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 700;
+  --body-weight: 600;
+  --heading-style: italic;
+  --heading-weight: 700;
+  --headline-size: clamp(43px, 5.35vw, 88px);
+  --letter-space: 0;
+  --small-display: 19px;
+  --compact-display: 15px;
+  --wordmark: 28px;
+  --label-space: .06em;
+  --art: url(../../assets/cyberpunk.webp);
+  --radius: 0px;
+  --btn: 2px;
+  --loss: #ff4164;
+  --red: #ff2a55;
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  & body {
+    background-image: repeating-linear-gradient(0deg, #ffffff02 0 1px, transparent 1px 4px);
+  }
+  & .panel,
+  & .primary {
+    clip-path: var(--cut);
+  }
+  & .panel:after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: -5px;
+    background: var(--line);
+    width: 25px;
+    height: 1px;
+    rotate: 45deg;
+  }
+  & .hero {
+    border-left: 3px solid var(--accent);
+    background-color: #101115;
+  }
+  & .hero:before {
+    content: '';
+    position: absolute;
+    bottom: 13px;
+    right: 16px;
+    height: 11px;
+    width: 74px;
+    background: repeating-linear-gradient(110deg, var(--accent) 0 4px, transparent 4px 8px);
+    filter: drop-shadow(1px 1px 2px #000);
+  }
+  & .hero:after {
+    background: var(--accent);
+  }
+  & .primary {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  & .chip {
+    border-radius: 0;
+    transform: skew(-15deg);
+  }
+  & .glitch {
+    animation: glitch 0.18s steps(2) 2;
+  }
+  & .danger {
+    border-left: 3px solid var(--red);
+  }
+  & .banner {
+    clip-path: var(--cut);
+    border-bottom-width: 5px;
+  }
+}

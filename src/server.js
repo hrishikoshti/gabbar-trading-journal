@@ -8,10 +8,11 @@ import analyticsRoutes from './routes/analytics.js';
 import gamificationRoutes from './routes/gamification.js';
 import settingsRoutes from './routes/settings.js';
 import catalogRoutes from './routes/catalog.js';
+import journalRoutes from './routes/journal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
-const CHART_JS_PATH = path.resolve(__dirname, '../node_modules/chart.js/dist/chart.umd.js');
+const CHART_JS_DIR = path.resolve(__dirname, '../node_modules/chart.js/dist');
 
 const app = express();
 app.disable('x-powered-by');
@@ -25,10 +26,11 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.use('/api/journal', journalRoutes);
 app.use(express.json({ limit: '512kb' }));
 
 // Local Chart.js bundle (offline-capable, no CDN fragility)
-app.get('/vendor/chart.umd.js', (_req, res) => res.sendFile(CHART_JS_PATH));
+app.get('/vendor/chart.umd.js', (_req, res) => res.sendFile('chart.umd.js', { root: CHART_JS_DIR }));
 
 // API routes
 app.use('/health', healthRoutes);
@@ -40,9 +42,13 @@ app.use('/api/catalog', catalogRoutes);
 
 // Static frontend
 app.use(express.static(PUBLIC_DIR));
+app.use('/assets', (_req, res) => res.sendStatus(404));
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Unknown API route' }));
 
 // Central API error handler
-app.use((err, _req, res, _next) => {
+app.use((err, _req, res, next) => {
+  if (_req.aborted) return;
+  if (res.headersSent) return next(err);
   const status = err.status || (err.code === '23505' ? 409 : err.code === '23514' ? 400 : 500);
   if (status >= 500) console.error('[API Error]', err);
   res.status(status).json({ error: err.message || 'Internal Server Error' });
@@ -55,7 +61,7 @@ const PORT = Number(process.env.PORT || 3000);
 
 async function boot() {
   await runMigrations();
-  const server = app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, process.env.GABBAR_BIND_HOST || '0.0.0.0', () => {
     console.log(`[GABBAR v2.0] Listening on port ${PORT} (PostgreSQL ready)`);
   });
 

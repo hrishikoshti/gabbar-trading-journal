@@ -1,0 +1,66 @@
+[data-skin='fallguys'] {
+  --heading: 'Titan One', Rupee, Display, sans-serif;
+  --title: 'Fredoka', Rupee, Condensed, sans-serif;
+  --body: 'Fredoka', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 700;
+  --body-weight: 400;
+  --headline-size: clamp(43px, 5.1vw, 83px);
+  --letter-space: -.025em;
+  --small-display: 18px;
+  --compact-display: 15px;
+  --wordmark: 26px;
+  --nav-size: 15px;
+  --label-space: .015em;
+  --art: url(../../assets/fallguys.webp);
+  --head: #612295;
+  --panel: #542987;
+  --surface: #763ba9;
+  --bg: #381673;
+  --muted: #e3d1ff;
+  --accent: #ffe650;
+  --gain: #5fffd3;
+  --loss: #ff9dbe;
+  --cool: #57edff;
+  --line: #9054bb;
+  --radius: 24px;
+  --btn: 22px;
+  & body {
+    background:
+      radial-gradient(circle at top left, #1caace, transparent 50%),
+      radial-gradient(circle at bottom right, #e247a6, transparent 45%), var(--bg);
+  }
+  & .panel,
+  & .banner {
+    box-shadow:
+      inset 0 5px #ffffff32,
+      0 5px #22095066;
+    border: 2px solid #ffffff47;
+  }
+  & .skin-select,
+  & button.primary,
+  & .trade-actions button {
+    box-shadow:
+      inset 0 4px #fff5,
+      0 4px #27065478;
+  }
+  & button.primary {
+    background: #ff42a8;
+    color: white;
+    border: 2px solid white;
+  }
+  & button:not(:disabled):hover {
+    animation: pop 0.35s;
+  }
+  & .xp .track {
+    mask: none;
+    height: 13px;
+  }
+  & .banner {
+    background: #ea1689;
+    border: 4px solid white;
+    rotate: -4deg;
+  }
+  & .banner small {
+    color: white;
+  }
+}
