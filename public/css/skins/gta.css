@@ -1,0 +1,66 @@
+[data-skin='gta'] {
+  --heading: 'Bowlby One SC', Rupee, Display, sans-serif;
+  --title: 'Oswald', Rupee, Condensed, sans-serif;
+  --body: 'Barlow Semi Condensed', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 600;
+  --body-weight: 400;
+  --headline-size: clamp(41px, 4.95vw, 78px);
+  --letter-space: -.012em;
+  --small-display: 18px;
+  --compact-display: 14px;
+  --wordmark: 26px;
+  --nav-size: 16px;
+  --label-space: .04em;
+  --art: url(../../assets/gta.webp);
+  --bg: #171418;
+  --panel: #211f24;
+  --head: #100e11;
+  --surface: #342e36;
+  --line: #46404a;
+  --accent: #ffb969;
+  --gain: #79ea91;
+  --loss: #ff7380;
+  --cool: #ff91bf;
+  --radius: 0;
+  --btn: 0;
+  & body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='270' height='180'%3E%3Cg fill='none' stroke='%23ffffff0c'%3E%3Cpath stroke-width='5' d='M0 50Q140 125 270 50M70 0L190 180'/%3E%3Cpath d='M0 145L270 12M0 140L270 7M50 0L170 180M10 0L130 180M160 0L270 160M90 0L210 180M0 20Q140 95 270 20M0 26Q140 101 270 26'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  & .panel {
+    border: 0;
+    border-top: 4px solid #ffffff24;
+  }
+  & .hero {
+    border-top-color: #fb7385;
+  }
+  & .kpi:nth-child(2) strong {
+    text-shadow: 2px 2px black;
+  }
+  & .stars {
+    color: #625964;
+    font-size: clamp(12px, 6cqw, 21px);
+    width: auto;
+    white-space: nowrap;
+  }
+  & .lit {
+    color: var(--accent);
+  }
+  & .radar .track {
+    background: repeating-radial-gradient(circle at left, #203c32 0 12px, #538364 12px 13px);
+    height: 18px;
+    border-radius: 20px;
+  }
+  & .radar .track i {
+    background: #8dffa2a6;
+    border-right: 3px solid white;
+  }
+  & .banner {
+    background: #080709ed;
+    border: none;
+    border-block: 3px solid #ff8484;
+    text-shadow: 2px 3px black;
+  }
+  & .banner strong {
+    font-family: var(--heading);
+  }
+}

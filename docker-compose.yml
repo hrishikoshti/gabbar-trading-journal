@@ -62,7 +62,8 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3000}
       DATABASE_URL: postgresql://${APP_DB_USER:-gabbar_app}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-gabbar}
-      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-gabbar_admin}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gabbar}
+      # Optional URL-encoded password for credentials containing URI delimiters.
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-gabbar_admin}:${POSTGRES_PASSWORD_URI:-${POSTGRES_PASSWORD}}@db:5432/${POSTGRES_DB:-gabbar}
       DEFAULT_CAPITAL: ${DEFAULT_CAPITAL:-500000}
     ports:
       - "127.0.0.1:3000:3000"

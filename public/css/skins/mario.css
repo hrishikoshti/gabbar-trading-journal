@@ -1,0 +1,90 @@
+[data-skin='mario'] {
+  --heading: 'Luckiest Guy', Rupee, Display, sans-serif;
+  --title: 'Lilita One', Rupee, Condensed, sans-serif;
+  --body: 'Nunito', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 400;
+  --body-weight: 500;
+  --headline-size: clamp(44px, 5.7vw, 93px);
+  --small-display: 21px;
+  --compact-display: 16px;
+  --wordmark: 30px;
+  --nav-size: 16px;
+  --label-space: .025em;
+  --art: url(../../assets/mario.webp);
+  --bg: #112962;
+  --head: #10204c;
+  --panel: #173b82;
+  --surface: #214b9e;
+  --line: #4063a9;
+  --muted: #d4e2ff;
+  --accent: #ffdb38;
+  --gain: #75ff82;
+  --loss: #ff8f90;
+  --cool: #67edff;
+  --radius: 9px;
+  --btn: 7px;
+  & body {
+    background:
+      radial-gradient(ellipse at top, #216ed3, transparent 65%),
+      repeating-linear-gradient(0deg, #fff1 0 2px, transparent 2px 40px), var(--bg);
+  }
+  & .panel,
+  & .banner {
+    border: 2px solid #071949;
+    box-shadow:
+      inset 0 3px #ffffff29,
+      0 4px #09163b;
+  }
+  & .brand,
+  & h1,
+  & h2 {
+    text-shadow: 2px 3px #081644;
+  }
+  & button.primary,
+  & button.add {
+    color: #4c2800;
+    background: linear-gradient(#fff07b, #ffbe12);
+    box-shadow:
+      inset 0 3px #fff8,
+      0 4px #a4540b;
+    border: 2px solid #653309;
+  }
+  & .toolbar .primary:before {
+    content: '?';
+    border: 2px solid;
+    border-radius: 3px;
+    padding: 0 4px;
+  }
+  & .xp .track {
+    mask: none;
+    background: #081636;
+    border: 1px solid white;
+    height: 14px;
+  }
+  & .xp i {
+    background: repeating-linear-gradient(90deg, var(--accent) 0 16px, #ba610b 16px 18px);
+  }
+  & .pipe {
+    width: 16%;
+    height: 50px;
+    border: 3px solid #031e10;
+    border-top: 8px solid #4ddf4b;
+    background: #102455;
+    display: flex;
+    align-items: end;
+  }
+  & .pipe i {
+    background: linear-gradient(90deg, #249438, #94ff57, #028428);
+    width: 100%;
+    animation: pop 0.5s;
+  }
+  @media (max-width: 550px) {
+    & .toolbar .primary svg {
+      display: none;
+    }
+  }
+  & .banner {
+    background: #af202b;
+    color: #fff08a;
+  }
+}

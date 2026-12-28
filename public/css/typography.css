@@ -1,0 +1,282 @@
+/* Hierarchy is shared. The typefaces, weights and display proportions live with each skin. */
+.brand, .scene h1, h2, .banner strong, .profile strong, .section-head h1 {
+  letter-spacing: var(--letter-space);
+}
+.brand { font-size: var(--wordmark); }
+.brand small, .hero .eyebrow, .intel, .mode { text-shadow: none; }
+.scene h1 { font-size: var(--headline-size); margin-block: 10px 20px; }
+.profile strong { font-size: var(--small-display); max-width: 13em; }
+.objective>strong { font-size: var(--small-display); }
+nav button { font-size: var(--nav-size); letter-spacing: var(--label-space); }
+h3, .eyebrow, .objective-title, .gate strong, .ticker { letter-spacing: var(--label-space); }
+.medal text { font-family: var(--title); font-weight: var(--title-weight); }
+:where(.skin-example) {
+  --heading-style: normal;
+  --heading-weight: 400;
+  --letter-space: 0;
+}
+.skin-example b {
+  font: var(--heading-style) var(--heading-weight) var(--small-display)/1.2 var(--heading);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-space);
+}
+.skin-example small { font: 500 12px/1.35 var(--body); }
+.skin-example { min-width: 0; }
+.fields input, .fields select, .fields textarea, .form-error, .body p, .preview, .choice {
+  line-height: 1.4;
+}
+input, select, textarea, .stats, .kpi, .facts, .preview, .sim-price, td {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.modal-head h2, .subheading, .hero h2, .banner strong {
+  overflow-wrap: anywhere;
+  line-height: 1.14;
+}
+.detail-title h2 { font-size: clamp(25px, 2.25vw, 34px); }
+.tape-item, .level-link { font-variant-numeric: tabular-nums; }
+.tape-item b, .tape-item small, .range-key b { letter-spacing: -.025em; }
+.curtain blockquote {
+  max-width: min(92vw, 1080px);
+  font-size: clamp(19px, 2.65vw, 43px);
+  line-height: 1.23;
+}
+.curtain cite { line-height: 1.3; }
+
+/* Angular industrial lettering with a hard, offset keyline. */
+[data-skin='cyberpunk'] {
+  & .scene h1 { text-shadow: 0 .052em 0 #121213, .025em .066em 0 #fcee0a; }
+  & .brand { color: var(--accent); }
+  & .asset strong, & .ticker, & .kpi strong { letter-spacing: .005em; }
+  & .asset small, & .coach-line p, & .kpi small, & .caption, & .body p, & .fields label,
+  & .preview span, & .vault p, & .chart p, & .facts, & .bounty small, & .switches button,
+  & .trade-actions button, & .range-key, & .campaign small, & .link, & .toggle button,
+  & .trinity p, & .attribution p, & .summary-row, & .ledger small {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  & .hero h2 { font-size: clamp(25px, 2.85vw, 41px); }
+  & .kpi .eyebrow { letter-spacing: .045em; }
+  & .kpi strong { font-size: clamp(21px, 11.3cqw, 34px); }
+  & .bounty strong, & .out b, & .facts b, & table, & .body input, & textarea, & select { font-size: 17px; }
+  & .pill, & .reward small { font: 600 11px/1.3 var(--mono); }
+  & .detail-title h2 { font-size: clamp(22px, 2.12vw, 32px); }
+  & .coach-line p { line-height: 1.26; }
+  & .asset small { line-height: 1.1; }
+  & .scene-content .eyebrow { letter-spacing: .16em; }
+  & .glyph { font-size: 17px; }
+}
+
+/* Arcade letters have individual faces, a shared ink outline and a short raised edge. */
+.sr-label {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.arcade {
+  color: #ffda23;
+  white-space: nowrap;
+  letter-spacing: .01em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .095em #051837;
+  text-shadow: .045em .09em 0 #051837, 0 .04em 0 #fff;
+}
+.arcade span { display: inline-block; }
+.arcade span:nth-child(4n + 1) { color: #ff554b; rotate: -5deg; }
+.arcade span:nth-child(4n + 2) { color: #39caff; rotate: 3deg; }
+.arcade span:nth-child(4n) { color: #58ea72; rotate: -4deg; }
+.arcade span:nth-child(5n) { translate: 0 -.045em; }
+[data-skin='mario'] {
+  & .arcade { padding-top: .09em; }
+  & .brand .arcade { padding-top: .17em; }
+  & .scene h1 { margin-top: 16px; margin-bottom: 9px; }
+  & h2, & .profile strong, & .banner strong { letter-spacing: .017em; }
+  & .scene .eyebrow, & .kpi .eyebrow { letter-spacing: .055em; }
+  & .pill, & .intel small, & .stats small, & .detail-title small, & .tape-item b, & .tape-item small {
+    font-family: var(--body);
+    font-weight: 900;
+  }
+  & .gate strong, & h3 { font-size: 19px; }
+}
+
+/* Heavy, closely fitted display lettering, condensed pause-menu labels. */
+[data-skin='gta'] {
+  & .scene h1, & .brand, & .banner strong, & .map h2 {
+    paint-order: stroke fill;
+    -webkit-text-stroke: .105em #080709;
+    text-shadow: .028em .066em #080709, .02em .08em #fff;
+  }
+  & .brand small { -webkit-text-stroke: 0; }
+  & .asset strong, & .ticker, & h3 { font-size: 19px; letter-spacing: .015em; }
+  & .asset small, & .coach-line p, & .switches button, & .link, & .body p, & .facts, & .chart p,
+  & .fields label, & .kpi small, & .trinity p { font-size: 15px; }
+  & .intel strong, & .stats strong { font-size: 22px; }
+  & .pill, & .tape-item b, & .tape-item small, & .stats small, & .intel small, & .detail-title small {
+    font-family: var(--body);
+    font-weight: 700;
+  }
+  & .tape-item b, & .tape-item small { font-size: 15px; }
+  & .brand { line-height: 1.2; }
+  & .glyph { font-size: 15px; }
+  & .scene .eyebrow { letter-spacing: .12em; }
+}
+
+/* Slanted headlines echo the lean of the battle-pass buttons. */
+[data-skin='fortnite'] {
+  & .brand, & .scene h1, & .detail-title h2, & .profile strong, & .map h2, & .subheading, & .modal-head h2 {
+    transform: skewX(-8deg);
+  }
+  & .scene h1, & .banner strong {
+    text-shadow: .035em .05em #122596, .06em .07em var(--accent);
+    letter-spacing: -.015em;
+    line-height: 1.13;
+  }
+  & nav button, & .gate strong, & .coach-line strong { font-family: var(--heading); font-weight: 400; }
+  & nav button { font-size: 16px; }
+  & .intel small, & .stats small, & .profile small, & .detail-title small, & .pill {
+    font-family: var(--body);
+    font-weight: 700;
+  }
+  & .tape-item b, & .tape-item small { font-family: var(--body); font-weight: 700; }
+}
+
+/* Rounded type and a thick toy-like rim. */
+[data-skin='fallguys'] {
+  & .scene h1, & .brand, & .banner strong, & .map h2 {
+    -webkit-text-stroke: .085em #681680;
+    paint-order: stroke fill;
+    text-shadow: .01em .083em 0 #ef309b, .025em .12em 0 #681680;
+  }
+  & .brand small { -webkit-text-stroke: 0; }
+  & .scene h1 { rotate: -3deg; transform-origin: left center; margin-top: 23px; }
+  & .scene .eyebrow { letter-spacing: .07em; }
+  & .profile small, & .detail-title small, & .stats small, & .intel small, & .mode, & .range-key b,
+  & .tape-item b, & .tape-item small, & .stamp, & .pill, & .reward, & .xp {
+    font-family: var(--body);
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+  & .kpi .eyebrow, & .tape-item span, & .tape strong { letter-spacing: .015em; font-size: 14px; }
+  & .asset strong, & h3, & .gate strong { font-size: 19px; }
+  & .profile strong { font-size: 17px; }
+  & .glyph { font-size: 18px; }
+}
+
+/* Crisp, square steps rather than blurred shadows on pixel lettering. */
+[data-skin='minecraft'] {
+  & .brand, & h1, & h2, & .hero h2, & .banner strong {
+    font-weight: 400;
+    letter-spacing: .008em;
+    text-shadow: 2px 2px 0 #101810;
+  }
+  & .scene h1, & .banner strong {
+    text-shadow: 0 .04em #9a9c9d, 0 .08em #63666a, 0 .12em #080d0d;
+    -webkit-text-stroke: .055em #0a0e0e;
+    paint-order: stroke fill;
+  }
+  & .intel small, & .stats small, & .detail-title small, & .profile small, & .pill,
+  & .mode, & .tape-item b, & .tape-item small, & .stamp, & .range-key b {
+    font-family: var(--body);
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+  & .detail-title h2 { font-size: 40px; }
+  & .ticker, & .asset strong, & .scene .eyebrow, & .gate strong, & h3 { font-size: 24px; }
+  & .kpi .eyebrow, & .tape-item span, & .tape strong, & .coach-line strong { font-size: 19px; }
+  & .intel strong, & .stats strong { font-size: 28px; }
+  & .asset small, & .coach-line p, & .body p { line-height: 1.45; }
+  & .asset small { font-size: 12px; }
+  & .scene .eyebrow { letter-spacing: .09em; }
+  & .glyph { font-size: 27px; }
+  & .curtain blockquote { font-size: clamp(25px, 4vw, 58px); }
+}
+
+@media (max-width: 1350px) {
+  .top { gap: 2.6vw; }
+  nav { gap: 1.9vw; }
+  .pick .asset strong { font-size: 18px; }
+  .brand { font-size: calc(var(--wordmark) * .9); }
+  .detail-title .row { flex: none; }
+}
+@media (min-width: 851px) and (max-width: 1160px) {
+  .brand small, nav button svg { display: none; }
+  nav button { font-size: calc(var(--nav-size) * .93); }
+  .brand { font-size: calc(var(--wordmark) * .8); }
+  .detail .switches { gap: 15px; }
+  .detail .switches svg { display: none; }
+  .actions .mode { margin-right: 0; }
+  .skin-select span { display: none; }
+}
+@media (max-width: 1030px) {
+  .profile strong { font-size: var(--compact-display); max-width: 10em; }
+  .section-head h1, .subheading { font-size: 26px; }
+  .map h2 { font-size: 28px; }
+  .intel { gap: 12px; }
+  .intel>div+div { padding-left: 12px; }
+  .gateways .gate strong { font-size: 17px; }
+  .scene h1 { font-size: min(var(--headline-size), 5.9vw); }
+  .kpi .eyebrow { letter-spacing: .01em; }
+}
+@media (max-width: 680px) {
+  .top { gap: 0; }
+  .brand { font-size: calc(var(--wordmark) * .8); }
+  nav { gap: 3px; }
+  nav button, [data-skin='fortnite'] nav button { font-size: calc(var(--nav-size) * .82); letter-spacing: 0; }
+  .dock .level-link { font-size: 13px; }
+  .scene h1, .scene.desk h1 { font-size: clamp(29px, 8.6vw, 48px); }
+  [data-skin='fortnite'] .scene h1, [data-skin='minecraft'] .scene h1 { font-size: clamp(40px, 12vw, 62px); }
+  [data-skin='gta'] .scene h1, [data-skin='fallguys'] .scene h1 { font-size: clamp(26px, 7.8vw, 43px); }
+  [data-skin='mario'] .scene h1 { font-size: clamp(29px, 9vw, 50px); }
+  .scene .eyebrow, [data-skin='minecraft'] .scene .eyebrow { font-size: 13px; letter-spacing: .065em; }
+  .intel { gap: 6px; }
+  .intel>div+div { padding-left: 7px; }
+  .intel small { letter-spacing: 0; }
+  .intel strong, .stats strong { font-size: 19px; }
+  .detail .switches button { font-size: 12px; }
+  .scene.desk .scene-content { width: 100%; }
+  .campaign-head h2, .section-head h1 { font-size: 19px; }
+  .section-head { flex-wrap: wrap; gap: 9px; }
+  .section-head .row { margin-left: auto; }
+  .section-head .primary { font-size: 14px; padding-inline: 10px; }
+  .modal-head h2 { font-size: 19px; }
+  [data-skin='minecraft'] .modal-head h2, [data-skin='minecraft'] .section-head h1 { font-size: 26px; }
+  [data-skin='minecraft'] .fields label, [data-skin='minecraft'] .choice { font-size: 13px; }
+  [data-skin='minecraft'] .preview { display: grid; grid-template-columns: 1fr 1fr; }
+  .modal-head .tool { flex: none; }
+  .road button { letter-spacing: 0; }
+  .gateways .gate strong { font-size: 15px; }
+  .gateways .gate { gap: 8px; padding-inline: 10px; }
+  .detail-title h2, [data-skin='cyberpunk'] .detail-title h2 { font-size: 21px; }
+  .objective>strong { font-size: var(--compact-display); }
+  .kpi strong, [data-skin='cyberpunk'] .kpi strong { font-size: clamp(17px, 13.5cqw, 22px); }
+  .kpi .eyebrow { gap: 4px; }
+  .kpi small { line-height: 1.2; }
+  .campaign-head h2 { margin-right: auto; }
+  .campaign-head .spacer { display: none; }
+  .campaign-head .toggle button { padding-inline: 6px; }
+}
+@media (max-width: 445px) {
+  nav button svg { display: none; }
+  .tape strong, .tape-item span, [data-skin='fallguys'] .tape strong, [data-skin='fallguys'] .tape-item span { font-size: 12px; }
+  .tape .tape-item { gap: 6px; }
+  [data-skin='minecraft'] .tape strong, [data-skin='minecraft'] .tape-item span { font-size: 16px; }
+  [data-skin='minecraft'] .tape-item b, [data-skin='minecraft'] .tape-item small { font-size: 11px; }
+  [data-skin='gta'] .tape-item b, [data-skin='gta'] .tape-item small { font-size: 13px; }
+  .tape-item b, .tape-item small { font-size: 12px; }
+  .intel small { font-size: 9px; }
+  .kpi .eyebrow { font-size: 12px; }
+  [data-skin='minecraft'] .kpi .eyebrow { font-size: 16px; }
+  .gateways .gate svg:first-child { width: 15px; }
+  .scene.retreat .scene-content { width: 100%; }
+  .curtain { padding: 8vw; }
+}
+@media (max-width: 365px) {
+  .dock .level-link .track { display: none; }
+  .tape strong svg, .kpi .eyebrow svg, .gateways .gate svg { display: none; }
+  .tape .tape-item { padding-inline: 4px; }
+  .campaign-head h2 { width: 100%; }
+  .detail .switches button { font-size: 11px; }
+}
+

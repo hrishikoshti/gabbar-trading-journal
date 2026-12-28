@@ -1,0 +1,78 @@
+[data-skin='fortnite'] {
+  --heading: 'Anton', Rupee, Display, sans-serif;
+  --title: 'Condensed', Rupee, sans-serif;
+  --body: 'Barlow', Rupee, 'Segoe UI', sans-serif;
+  --title-weight: 400;
+  --body-weight: 500;
+  --headline-size: clamp(54px, 5.8vw, 90px);
+  --small-display: 22px;
+  --compact-display: 18px;
+  --wordmark: 30px;
+  --label-space: .05em;
+  --art: url(../../assets/fortnite.webp);
+  --bg: #061457;
+  --head: #071445;
+  --panel: #112e88;
+  --surface: #1a43ac;
+  --accent: #41eaff;
+  --medal: #006bdb;
+  --muted: #c9ddff;
+  --line: #355dc2;
+  --gain: #63ffbc;
+  --loss: #ff809d;
+  --radius: 2px;
+  --btn: 0;
+  & body {
+    background: conic-gradient(from 235deg at 50% 25%, #082068, #1547c2, #0a267c, #082068);
+  }
+  & .panel:not(.hero) {
+    background: linear-gradient(135deg, #143da3, #0c226c);
+  }
+  & button.primary,
+  & .trade-actions button {
+    transform: skewX(-8deg);
+  }
+  & .toolbar {
+    padding-right: 4px;
+  }
+  & button.primary {
+    background: #ffdf23;
+    font-family: var(--heading);
+  }
+  & .Uncommon {
+    --tier: #75f43e;
+  }
+  & .Rare {
+    --tier: #40bcff;
+  }
+  & .Epic {
+    --tier: #cd85ff;
+  }
+  & .Legendary {
+    --tier: #ffcd24;
+  }
+  & .campaign {
+    border-left: 6px solid var(--tier);
+  }
+  & .tags small {
+    color: var(--tier);
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  & .levels {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+  }
+  & .xp .track {
+    mask: none;
+    background: #243d9a;
+    transform: skew(-10deg);
+  }
+  & .banner {
+    background: linear-gradient(100deg, #0c43a7, #1697f4);
+    color: white;
+    transform: skew(-8deg);
+    border: 3px solid white;
+  }
+}

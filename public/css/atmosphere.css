@@ -1,0 +1,230 @@
+/* Fixed light washes keep the skin's texture visible on long pages. */
+body {
+  isolation: isolate;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--horizon);
+}
+header {
+  background-image: linear-gradient(115deg, color-mix(in srgb, var(--glow) 9%, transparent),
+    transparent 38%, color-mix(in srgb, var(--rim) 7%, transparent));
+}
+footer {
+  border-image: linear-gradient(90deg, var(--glow), var(--line) 30%, var(--line) 70%, var(--rim)) 1;
+}
+
+/* Only this small patch of light moves. Native hit testing and focus stay unchanged. */
+.pointer-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 60;
+  contain: strict;
+  color: var(--glow);
+}
+.pointer-halo, .pointer-fx i, .pointer-halo::before, .pointer-halo::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.pointer-halo::before, .pointer-halo::after {
+  content: '';
+  translate: -50% -50%;
+  border-radius: 50%;
+  transition: scale 230ms var(--ease), opacity 200ms, rotate 300ms var(--ease);
+}
+.pointer-halo::before {
+  width: 186px;
+  height: 186px;
+  background: radial-gradient(circle, transparent 4%, currentColor 17%, transparent 68%);
+  opacity: .12;
+}
+.pointer-halo::after {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid currentColor;
+  box-shadow: 0 0 9px color-mix(in srgb, currentColor 42%, transparent);
+  opacity: .8;
+}
+.pointer-halo.hot::before { opacity: .2; scale: 1.13; }
+.pointer-halo.hot::after { opacity: 1; scale: 1.32; rotate: var(--turn, 45deg); }
+.pointer-halo.pressed::after { scale: .76; transition-duration: 75ms; }
+.pointer-fx i {
+  width: 5px;
+  height: 5px;
+  margin: -2px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 7px currentColor;
+}
+.pointer-fx i:nth-child(odd) { color: var(--rim); }
+
+[data-skin='cyberpunk'] {
+  --glow: #ffef13;
+  --rim: #00efe5;
+  --turn: 0deg;
+  --horizon:
+    repeating-linear-gradient(90deg, #60fffa08 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, #60fffa08 0 1px, transparent 1px 64px),
+    radial-gradient(ellipse at -8% 20%, #0ccabb30, transparent 48%),
+    radial-gradient(ellipse at 106% 73%, #ff21452e, transparent 43%),
+    linear-gradient(140deg, #fcee0a08, transparent 36%);
+  & .pointer-halo::after {
+    border-radius: 0;
+    border-width: 2px;
+    border-color: var(--glow) var(--rim);
+    mask-image: repeating-conic-gradient(from 28deg, #000 0 34deg, transparent 34deg 90deg);
+  }
+  & .pointer-fx i { border-radius: 0; width: 9px; height: 2px; }
+}
+[data-skin='mario'] {
+  --glow: #ffdf39;
+  --rim: #fff9d2;
+  --turn: 35deg;
+  --horizon:
+    radial-gradient(ellipse at 25% 28%, #48d6ff52, transparent 60%),
+    radial-gradient(ellipse at 100% 100%, #05b18945, transparent 48%),
+    radial-gradient(circle, #fff1 1.6px, transparent 2px) 0 0 / 24px 24px;
+  & .pointer-halo::after {
+    border: 2px dashed var(--glow);
+    box-shadow: 0 2px #dd650c, inset 0 1px #fff9;
+  }
+  & .pointer-fx i {
+    width: 10px;
+    height: 10px;
+    clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 65%, 50% 100%, 38% 65%, 0 50%, 38% 35%);
+  }
+}
+[data-skin='gta'] {
+  --glow: #ff9766;
+  --rim: #ff70ba;
+  --turn: 90deg;
+  --horizon:
+    radial-gradient(ellipse at 92% 18%, #fa673638, transparent 54%),
+    radial-gradient(ellipse at 0% 40%, #ff369632, transparent 52%),
+    linear-gradient(to top, #3524a734, transparent 42%);
+  & .pointer-halo::after {
+    border-color: var(--rim) transparent var(--glow);
+    border-width: 2px;
+    box-shadow: 0 0 7px #ff49ad85, inset 0 0 8px #ff793650;
+  }
+  & .pointer-fx i { width: 2px; height: 9px; rotate: 35deg; }
+}
+[data-skin='fortnite'] {
+  --glow: #51f5ff;
+  --rim: #bb8cff;
+  --turn: 90deg;
+  --horizon:
+    repeating-conic-gradient(from 32deg at 58% 28%, #68fbff09 0deg 9deg, transparent 9deg 24deg),
+    radial-gradient(ellipse at 58% 30%, #19edff56, transparent 66%),
+    radial-gradient(ellipse at 2% 95%, #9327ff70, transparent 60%);
+  & .pointer-halo::after {
+    rotate: 45deg;
+    border-radius: 6px;
+    border-color: var(--glow) var(--rim);
+    width: 26px;
+    height: 26px;
+  }
+  & .pointer-fx i { border-radius: 0; rotate: 45deg; }
+}
+[data-skin='fallguys'] {
+  --glow: #ff80d8;
+  --rim: #6fffff;
+  --turn: 115deg;
+  --horizon:
+    radial-gradient(circle at 0% 78%, #9c45ff67, transparent 52%),
+    radial-gradient(circle at 88% 37%, #ff47a84d, transparent 56%),
+    radial-gradient(circle, transparent 0 17px, #fff1 18px 21px, transparent 22px) 0 0 / 112px 112px,
+    radial-gradient(circle, #fff1 0 6px, transparent 7px) 55px 55px / 112px 112px;
+  & .pointer-halo::after {
+    border: 2px solid white;
+    box-shadow: 2px 3px var(--glow), -2px -2px var(--rim);
+  }
+  & .pointer-fx i { width: 8px; height: 8px; border: 1px solid white; }
+}
+[data-skin='minecraft'] {
+  --glow: #a9f944;
+  --rim: #3cf5ca;
+  --turn: 0deg;
+  --horizon:
+    repeating-conic-gradient(#193e2c17 0 25%, transparent 0 50%) 0 0 / 64px 64px,
+    radial-gradient(ellipse at 0 32%, #337d3180, transparent 49%),
+    radial-gradient(ellipse at 95% 30%, #28776a58, transparent 51%),
+    linear-gradient(to top, #25170f66, transparent 42%);
+  & .pointer-halo::after {
+    border-radius: 0;
+    border: 2px solid var(--glow);
+    box-shadow: 2px 2px #172c0f;
+    transition-timing-function: steps(3);
+  }
+  & .pointer-fx i { border-radius: 0; box-shadow: 2px 2px #133716; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .pointer-fx { display: none; }
+}
+.still .pointer-fx { display: none; }
+
+.fields label:has([name='max_portfolio_heat_pct']) { grid-column: 1 / -1; }
+.fields .ambience {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--btn);
+  background: var(--surface);
+  gap: 1px;
+}
+.ambience output { color: var(--accent); float: right; font-variant-numeric: tabular-nums; }
+.ambience input { padding: 0; min-height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.ambience small { font: inherit; font-size: 12px; }
+.effects-panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.effects-panel .ambience { grid-column: auto; }
+.effects-panel .check { align-self: stretch; }
+.cue-preview, .effects-panel > small { grid-column: 1 / -1; }
+.cue-preview {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.cue-preview small { grid-column: 1 / -1; font-size: 13px; }
+.cue-preview button { padding: 6px 2px; font-size: 13px; min-height: 36px; }
+@media (max-width: 480px) {
+  .effects-panel { grid-template-columns: 1fr; }
+  .cue-preview { gap: 4px; grid-template-columns: repeat(4, 1fr) 1.4fr; }
+  .cue-preview button { font-size: 12px; }
+}
+
+
+.soundtracks summary { color: var(--accent); padding: 6px 0; }
+.soundtracks .soundtrack {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.soundtrack [hidden], .soundtracks [role=status]:empty { display: none; }
+.soundtrack .swatch { width: 62px; height: 40px; }
+.soundtrack b { font: var(--title-weight) 17px var(--title); text-transform: uppercase; }
+.soundtrack small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.soundtrack button { min-height: 35px; font-size: 13px; padding: 5px 10px; }
+.soundtrack .reset-track { padding: 5px; }
+.soundtrack button:has(+ [hidden]) { grid-column: 3 / -1; }
+.soundtracks [role=status] { color: var(--accent); }
+@media (max-width: 480px) {
+  .soundtrack .swatch { display: none; }
+  .soundtracks .soundtrack { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .soundtrack button:has(+ [hidden]) { grid-column: 2 / -1; }
+}
+

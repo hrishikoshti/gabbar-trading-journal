@@ -10,3 +10,7 @@ backups/*.gz
 gittoken
 .DS_Store
 npm-debug.log*
+**/*.webm
+public/assets/themes/
+public/.qa/
+node_modules/.gabbar-qa/

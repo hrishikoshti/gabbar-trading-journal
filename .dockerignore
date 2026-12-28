@@ -9,3 +9,9 @@ backups
 gittoken
 README.md
 SETUP_GUIDE.md
+**/*.webm
+public/assets/themes/
+public/.qa/
+node_modules/.gabbar-qa/
+!public/data/
+!public/data/chill.json

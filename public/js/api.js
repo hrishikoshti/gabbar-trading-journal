@@ -1,18 +1,23 @@
-export async function api(path, options = {}) {
-  const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options,
-    body: options.body ? JSON.stringify(options.body) : undefined
+export async function request(path, method = 'GET', data) {
+  const response = await fetch(path, {
+    method,
+    cache: 'no-store',
+    signal: method === 'GET' ? AbortSignal.timeout(15000) : undefined,
+    headers: data ? { 'Content-Type': 'application/json' } : {},
+    body: JSON.stringify(data),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
-  return data;
+  if (!response.headers.get('content-type')?.includes('application/json'))
+    throw Error('The journal API is unavailable.');
+  const body = await response.json();
+  if (!response.ok) throw Error(body.error || `Request failed (${response.status})`);
+  return body;
 }
 
-export const fmtINR = (val) => {
-  const n = Number(val || 0);
-  const sign = n < 0 ? '-' : '';
-  return `${sign}₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
-};
+export const position = (id) => request('/api/positions/' + encodeURIComponent(id));
+export const settings = (patch) => request('/api/settings', 'PUT', patch);
+export async function snapshot() {
+  const [positions, analytics, game, rules] = await Promise.all(
+    ['positions', 'analytics', 'gamification', 'settings'].map((name) => request('/api/' + name)),
+  );
+  return { positions, analytics, game, rules };
+}

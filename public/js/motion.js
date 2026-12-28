@@ -1,145 +1,156 @@
-const activeRolls = new WeakMap();
-let audioCtx = null;
+import { $, esc } from './ui.js';
+import { skin, skins, reduced } from './skins.js';
+import { play } from './sound.js';
+import './pointer.js';
+import { arrive, triumph } from './kinetics.js';
 
-export function isReducedMotion() {
-  return (
-    document.documentElement.dataset.reducedMotion === 'true' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-/**
- * Smoothly rolls a numeric DOM element from its previous value to targetVal.
- */
-export function rollNumber(el, targetVal, formatter, duration = 420) {
-  if (!el) return;
-  const target = Number(targetVal || 0);
-  const prev = Number(el.dataset.rollVal ?? 0);
-  el.dataset.rollVal = String(target);
-
-  if (isReducedMotion() || Math.abs(target - prev) < 0.001) {
-    el.textContent = formatter(target);
-    return;
-  }
-
-  if (activeRolls.has(el)) cancelAnimationFrame(activeRolls.get(el));
-  const start = performance.now();
-
-  function tick(now) {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    const current = prev + (target - prev) * eased;
-    el.textContent = formatter(current);
-    if (t < 1) {
-      activeRolls.set(el, requestAnimationFrame(tick));
-    } else {
-      el.textContent = formatter(target);
-      activeRolls.delete(el);
-    }
-  }
-  activeRolls.set(el, requestAnimationFrame(tick));
-}
-
-/**
- * Switches skin with a native View Transitions circular reveal outward from click point.
- */
-export function switchSkinWithTransition(skinName, originEvent, onApplied) {
-  const apply = () => {
-    document.documentElement.dataset.skin = skinName;
-    localStorage.setItem('gabbar_skin', skinName);
-    if (onApplied) onApplied(skinName);
-  };
-
-  if (!document.startViewTransition || isReducedMotion()) {
-    apply();
-    return;
-  }
-
-  const x = originEvent?.clientX ?? window.innerWidth / 2;
-  const y = originEvent?.clientY ?? 30;
-  const endRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
-
-  const transition = document.startViewTransition(apply);
-  transition.ready.then(() => {
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`
-        ]
-      },
-      {
-        duration: 460,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        pseudoElement: '::view-transition-new(root)'
-      }
-    );
-  }).catch(() => {});
-}
-
-/**
- * Lightweight mouse-tracking spotlight highlight across cards.
- */
-export function bindSpotlights() {
-  document.addEventListener('pointermove', (e) => {
-    const card = e.target.closest('.spotlight-card');
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+function script(path) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = '/vendor/' + path;
+    tag.onload = resolve;
+    tag.onerror = () => reject(Error('Optional animation unavailable'));
+    document.head.append(tag);
   });
 }
+script('gsap.min.js')
+  .then(() => Promise.all(['Flip', 'TextPlugin'].map((x) => script(x + '.min.js'))))
+  .then(() => window.gsap.registerPlugin(window.Flip, window.TextPlugin))
+  .catch(() => {});
+script('confetti.browser.min.js').catch(() => {});
 
-/**
- * Zero-asset Web Audio API celebratory chime for XP / Level-Up / Rule Breach.
- */
-export function playSound(type = 'xp', enabled = true) {
-  if (!enabled) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioCtx) audioCtx = new AudioContextClass();
-    const now = audioCtx.currentTime;
-    const notes =
-      type === 'levelup' ? [523.25, 659.25, 783.99, 1046.5] :
-      type === 'breach'  ? [240, 185] :
-      [587.33, 880];
-
-    notes.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type === 'breach' ? 'sawtooth' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.06, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.25);
-    });
-  } catch { /* ignore autoplay restrictions */ }
+export function enter(el, drawer = false) {
+  arrive(el, drawer ? 1 : -1, 'panel');
 }
-
-export function spawnXpFloater(text) {
-  if (isReducedMotion()) return;
+export function roll(node, value, format) {
+  const start = Number(node.dataset.value);
+  node.dataset.value = value;
+  if (start === value) return;
+  node.animation?.kill();
+  if (!Number.isFinite(start) || reduced() || !window.gsap) {
+    node.textContent = format(value);
+    return;
+  }
+  const state = { n: start };
+  node.animation = gsap.to(state, {
+    n: value,
+    duration: 0.23,
+    onUpdate: () => (node.textContent = format(state.n)),
+  });
+}
+export function notify(text, error = false) {
   const el = document.createElement('div');
-  el.className = 'xp-floater';
+  el.className = 'notice' + (error ? ' danger' : '');
   el.textContent = text;
-  el.style.left = `${window.innerWidth / 2}px`;
-  el.style.top = '90px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1350);
+  const dialog = $('dialog[open]');
+  (dialog || $('#notices')).append(el);
+  enter(el);
+  setTimeout(() => el.remove(), error ? 6000 : 3200);
+  return el;
+}
+export function celebrate(result, caution = '') {
+  const g = result.gamification;
+  if (!g) return notify('Journal updated');
+  const codes = g.rewards.map((x) => x.code);
+  const reset = g.rewards.some((x) => x.is_rule_breach);
+  const breach = reset || !!caution;
+  const free = codes.includes('FREE_ROLL_UNLOCKED'),
+    monster = codes.includes('MONSTER_WIN_3R');
+  const major = free || monster || g.leveled_up || g.new_badges.length;
+  const gta = skin() === 'gta';
+  let headline = reset
+    ? gta && codes.includes('STOP_WIDENED_BREACH')
+      ? 'Stop breached'
+      : 'Streak reset'
+    : caution
+      ? caution
+      : g.leveled_up
+        ? 'Rank up · ' + g.rank.title
+        : monster
+          ? gta
+            ? '3R heist complete'
+            : '3R+ Monster'
+          : free
+            ? gta
+              ? 'Free Roll passed — Respect +'
+              : 'Free-Roll unlocked'
+            : g.new_badges.length
+              ? 'Badge unlocked'
+              : g.xp_delta
+                ? skins[skin()].banner
+                : 'Journal updated';
+  if (!breach && skin() === 'minecraft' && g.new_badges.length) headline = skins.minecraft.banner;
+  const el = document.createElement('div');
+  el.className = 'banner' + (breach ? ' danger glitch' : '');
+  const detail = [
+    ...g.new_badges.map((b) => b.title),
+    ...g.rewards.filter((r) => !caution || r.is_rule_breach).map((r) => r.title),
+  ].join(' · ');
+  el.innerHTML = `<strong>${esc(headline)}</strong>${g.xp_delta ? `<b>${breach ? 'Server · ' : ''}+${Number(g.xp_delta)} XP</b>` : ''}<small>${esc(detail)}</small>`;
+  $('#notices .banner')?.remove();
+  $('#notices').append(el);
+  const kind = breach ? 'loss' : g.leveled_up ? 'level' : 'task';
+  play(kind);
+  if (!breach) triumph(el, kind);
+  if (!reduced()) {
+    if (breach) enter(el);
+    if (!breach && (major || skin() === 'fallguys' || skin() === 'mario'))
+      window.confetti?.({
+        particleCount: major ? 115 : 32,
+        spread: 82,
+        origin: { y: 0.55 },
+        shapes: skin() === 'mario' ? ['star', 'circle'] : ['square', 'circle'],
+        colors: [skins[skin()].color, '#fff', '#32e1b7', '#ff9135'],
+      });
+    if (!breach && g.xp_delta)
+      for (let i = 0; i < 5; i++) {
+        const dot = document.createElement('i');
+        dot.textContent = skin() === 'mario' ? '★' : '✦';
+        el.append(dot);
+        dot.animate(
+          [
+            { translate: '0', opacity: 1 },
+            { translate: `${(i - 2) * 60}px -${80 + Math.random() * 75}px`, opacity: 0 },
+          ],
+          { duration: 870, fill: 'forwards' },
+        );
+      }
+  }
+  setTimeout(() => el.remove(), major ? 3500 : 2400);
+}
+export function reward(text, up = false) {
+  $('#notices .earned')?.remove();
+  const kind = up ? 'level' : 'task';
+  const el = notify(text);
+  el.classList.add('earned', kind);
+  play(kind);
+  triumph(el, kind);
 }
 
-export function showToast(message, variant = 'normal') {
-  const stack = document.getElementById('toastStack');
-  if (!stack) return;
-  const div = document.createElement('div');
-  div.className = `toast ${variant}`;
-  div.textContent = message;
-  stack.appendChild(div);
-  setTimeout(() => div.remove(), 4600);
+// Only animate a panel as it first enters the viewport. Keep native scrolling.
+const reveal = new IntersectionObserver((entries) => {
+  for (const e of entries)
+    if (e.isIntersecting) {
+      reveal.unobserve(e.target);
+      if (!reduced())
+        e.target.animate(
+          [
+            { opacity: 0.25, translate: '0 18px', scale: 0.984 },
+            { opacity: 1, translate: '0', scale: 1 },
+          ],
+          { duration: 410, easing: 'cubic-bezier(.18,.8,.2,1)' },
+        );
+    }
+});
+export function stage(direction = 0) {
+  reveal.disconnect();
+  if (reduced()) return;
+  const main = $('main');
+  if (direction) arrive(main, direction);
+  main
+    .querySelectorAll('.chart,.vault section,.kpi,.ledger,.attribution,.hud')
+    .forEach((e) => reveal.observe(e));
+}
+export function focusMotion(direction = 1) {
+  arrive($('.detail'), direction, 'panel');
 }
