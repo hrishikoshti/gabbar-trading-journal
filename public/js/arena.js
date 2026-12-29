@@ -26,7 +26,11 @@ export function header(s) {
     <strong>${icon('up', 16)} Realized P&L</strong>
     ${item('Portfolio', a.total_realized_pnl, a.account_capital)}
     <div class="tape-scroll">${positions.map((p) => item(p.symbol, p.realized_pnl, p.total_buy_value, p)).join('')}</div>
-    ${tool('breakdown', 'info', 'P&L breakdown')}</div></div>
+    ${tool('breakdown', 'info', 'P&L breakdown')}
+    <div class="session-controls">
+      <span class="session-badge">${s.mode === 'owner' ? 'OWNER' : 'READ-ONLY MODE'}</span>
+      ${s.mode === 'owner' ? button('logout', 'Sign Out') : button('login', 'Owner Sign In')}
+    </div></div></div>
     <div class="wrap top">
     <a class="brand" href="#war"><i></i>${lettering('GABBAR')}<small>V2.0</small></a>
     <nav aria-label="Journal">${tabs.map((t, i) => button('nav', icon(symbols[i]) + t, t === s.view ? 'active' : '', `data-view="${t}" aria-current="${t === s.view ? 'page' : 'false'}"`)).join('')}</nav>

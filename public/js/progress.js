@@ -32,8 +32,9 @@ async function save(kind, value, id) {
     journalId: journal.journalId, revision: journal.revision, kind, value, id,
   });
 }
-export async function syncJournal() {
+export async function syncJournal(owner) {
   journal = await request('/api/journal');
+  if (!owner) return;
   // Keep the legacy copy intact. A receipt belongs only to the database
   // that imported it, and is written after the transaction commits.
   const receipt = storageKey + '-imported-' + journal.journalId;

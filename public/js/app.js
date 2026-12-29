@@ -32,10 +32,13 @@ import { stage, focusMotion } from './motion.js';
 import { hud, cards, filters, vault } from './cockpit.js';
 import { edgeView } from './edge-view.js';
 import { clearCharts, drawCharts, analyticsView, heatWidget, heatDetail, drawHeat } from './charts.js';
-import { dialog, show, trade, audit, preferences, catalog, payload } from './modals.js';
+import { dialog, show, signIn, trade, audit, preferences, catalog, payload } from './modals.js';
 import { playbook, quote, quotes } from './playbook.js';
 
-const state = { view: 'War Room', section: 0, layout: 'grid', filter: 'Open', query: '' };
+const state = { mode: 'readonly', view: 'War Room', section: 0, layout: 'grid', filter: 'Open', query: '' };
+const owner = () => state.mode === 'owner';
+const writeActions = new Set(['new', 'add', 'exit', 'pickTrade', 'picked', 'prepare', 'custom', 'review', 'battle']);
+let localRules = {};
 let current,
   busy = false,
   task = 0;
@@ -137,12 +140,29 @@ function curtain() {
   }, 1370);
   setTimeout(dismiss, 1600);
 }
-async function refresh() {
-  const [next, imported] = await Promise.all([snapshot(), syncJournal()]);
-  if (imported) next.rules = await request('/api/settings');
-  Object.assign(state, next);
+function applyVolume() {
   setAmbience(state.rules.ambience_volume ?? 35);
   setEffects(state.rules.effects_volume ?? 55, state.rules.hover_sounds ?? true);
+}
+function localSettings(patch) {
+  Object.assign(localRules, patch);
+  return { ...state.rules, ...localRules };
+}
+function localAudio(patch) {
+  if (patch.sound_enabled && !state.rules.sound_enabled) unlock();
+  state.rules = localSettings(patch);
+  applyVolume();
+  top();
+}
+async function refresh() {
+  const session = await request('/api/auth/me').catch(() => null);
+  state.mode = session?.mode === 'owner' ? 'owner' : 'readonly';
+  const [next, imported] = await Promise.all([snapshot(), syncJournal(owner())]);
+  if (imported) next.rules = await request('/api/settings');
+  if (owner()) localRules = {};
+  else Object.assign(next.rules, localRules);
+  Object.assign(state, next);
+  applyVolume();
   render();
 }
 function failed(error, saved = false) {
@@ -161,6 +181,18 @@ async function route(action, b, event) {
   const seq = ++task;
   const id = b?.closest('[data-id]')?.dataset.id;
   if (action === 'close') return dialog.close();
+  if (action === 'login' || (!owner() && writeActions.has(action))) return signIn();
+  if (action === 'logout') {
+    busy = true;
+    try {
+      await request('/api/auth/logout', 'POST');
+      state.mode = 'readonly';
+      top();
+    } finally {
+      busy = false;
+    }
+    return;
+  }
   if (action === 'refresh') {
     busy = true;
     try {
@@ -275,9 +307,10 @@ async function route(action, b, event) {
   if (action === 'skin' || action === 'sound') {
     busy = true;
     try {
+      const update = owner() ? settings : localSettings;
       if (action === 'skin') {
         const key = b.dataset.key;
-        const rules = await settings({ active_skin: key });
+        const rules = await update({ active_skin: key });
         dialog.close();
         await switchSkin(key, event, () => {
           state.rules = rules;
@@ -286,7 +319,7 @@ async function route(action, b, event) {
         });
       } else {
         if (!state.rules.sound_enabled) unlock();
-        state.rules = await settings({ sound_enabled: !state.rules.sound_enabled });
+        state.rules = await update({ sound_enabled: !state.rules.sound_enabled });
         top();
         play('click');
       }
@@ -295,7 +328,7 @@ async function route(action, b, event) {
     }
     return;
   }
-  if (action === 'settings') return preferences(state.rules);
+  if (action === 'settings') return preferences(state.rules, owner() ? null : localAudio);
   if (action === 'catalog') {
     const [health, tables] = await Promise.all([request('/health'), request('/api/catalog')]);
     if (seq === task) catalog(health, tables);
@@ -320,6 +353,11 @@ async function route(action, b, event) {
   }
 }
 document.addEventListener('pointerdown', prime);
+document.addEventListener('session-expired', () => {
+  state.mode = 'readonly';
+  if (state.rules) top();
+  signIn('Your session expired. Sign in again to save changes.');
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-action]');
   if (b) route(b.dataset.action, b, e).catch((error) => notify(error.message, true));
@@ -345,11 +383,46 @@ document.addEventListener('keydown', (e) => {
 dialog.addEventListener('cancel', (e) => {
   if (busy) e.preventDefault();
 });
+dialog.addEventListener('close', () => {
+  $('form[data-kind=login]', dialog)?.reset();
+});
+// Intercept locked saves before native validation (e.g. an empty stop field).
+dialog.addEventListener('click', (e) => {
+  if (owner() || busy || e.target.closest('form[data-kind=login]')) return;
+  if (e.target.closest('button')?.type === 'submit' || e.target.closest('[data-delete]')) {
+    e.preventDefault();
+    signIn();
+  }
+});
 dialog.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy) return;
   const form = e.target,
     kind = form.dataset.kind;
+  if (kind === 'login') {
+    busy = true;
+    const submit = $('button.submit', form);
+    submit.disabled = true;
+    try {
+      await request('/api/auth/login', 'POST', Object.fromEntries(new FormData(form)));
+      dialog.close();
+      try {
+        await refresh();
+        if (!owner() && !dialog.open) signIn('Session unavailable. Check that cookies are enabled.');
+      } catch (error) {
+        failed(error);
+      }
+    } catch (error) {
+      $('.form-error', form).textContent = error.message;
+      form.elements.password.value = '';
+      form.elements.password.focus();
+    } finally {
+      submit.disabled = false;
+      busy = false;
+    }
+    return;
+  }
+  if (!owner()) return signIn();
   if (['reflection', 'customize', 'battle'].includes(form.id)) {
     busy = true;
     const submit = $('button.primary', form);

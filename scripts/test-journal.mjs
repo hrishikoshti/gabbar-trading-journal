@@ -2,11 +2,13 @@
 // GABBAR_TEST_DATABASE_URL is the migrator URL. GABBAR_TEST_RUNTIME_URL may be a DML-only role.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile, readdir } from 'node:fs/promises';
 import pg from 'pg';
 import { checks } from '../public/js/setup.js';
 import { reviewProgress } from '../public/js/levels.js';
+import { hashPassword } from '../src/services/authService.js';
 
 const admin = new URL(process.env.GABBAR_TEST_DATABASE_URL);
 const runtime = new URL(process.env.GABBAR_TEST_RUNTIME_URL || admin);
@@ -18,17 +20,25 @@ const db = new pg.Client({ connectionString: admin.href });
 await db.connect();
 const port = Number(process.env.GABBAR_TEST_PORT || 4939);
 const base = 'http://127.0.0.1:' + port;
-let server;
+let server, cookie;
 async function api(route, body, method = body ? 'POST' : 'GET', expected = 200) {
-  const result = await fetch(base + route, { method, headers: { 'Content-Type': 'application/json' },
+  const headers = { 'Content-Type': 'application/json' };
+  if (method !== 'GET' && cookie) headers.cookie = cookie;
+  const result = await fetch(base + route, { method, headers,
     body: body && JSON.stringify(body) });
   const data = await result.json();
   assert.equal(result.status, expected, route + ' ' + JSON.stringify(data).slice(0, 300));
+  if (route === '/api/auth/login') cookie = result.headers.get('set-cookie').split(';')[0];
   return data;
 }
 async function start() {
+  cookie = null;
+  const username = randomBytes(16).toString('hex');
+  const password = randomBytes(24).toString('hex');
   server = spawn(process.execPath, ['src/server.js'], {
     windowsHide: true, env: { ...process.env, PORT: String(port), GABBAR_BIND_HOST: '127.0.0.1',
+      OWNER_USERNAME: username, OWNER_PASSWORD_HASH: await hashPassword(password),
+      SESSION_SECRET: randomBytes(32).toString('hex'),
       DATABASE_URL: runtime.href, DATABASE_ADMIN_URL: admin.href },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
@@ -43,6 +53,7 @@ async function start() {
   assert.equal(health.db_name, admin.pathname.slice(1));
   assert.equal(health.db_user, runtime.username);
   assert.ok(health.migrations_applied >= 4);
+  await api('/api/auth/login', { username, password });
 }
 async function stop() {
   if (!server || server.exitCode !== null || server.signalCode) return;

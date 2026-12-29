@@ -6,6 +6,10 @@ export async function request(path, method = 'GET', data) {
     headers: data ? { 'Content-Type': 'application/json' } : {},
     body: JSON.stringify(data),
   });
+  if (response.status === 401 && method !== 'GET' && path !== '/api/auth/login') {
+    document.dispatchEvent(new Event('session-expired'));
+    throw Error('Sign in again to save changes.');
+  }
   if (!response.headers.get('content-type')?.includes('application/json'))
     throw Error('The journal API is unavailable.');
   const body = await response.json();
