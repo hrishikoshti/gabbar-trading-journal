@@ -33,6 +33,15 @@ const fillFields = (
 const note = (x) => field('note', 'Note', x?.note, 'text', '');
 const submit = (label) =>
   `<p class="form-error loss" role="alert"></p><button class="primary submit">${label} ${icon('right')}</button>`;
+export function signIn(message = '') {
+  show('Owner Sign In', `<form data-kind="login" method="post">
+    <p>${esc(message || 'Sign in to make changes to the journal.')}</p>
+    <div class="fields">
+      ${field('username', 'Username', '', 'text', 'required autocomplete="username"')}
+      ${field('password', 'Password', '', 'password', 'required autocomplete="current-password"')}
+    </div>${submit('Sign In')}</form>`, 'login-modal');
+  $('[name=username]', dialog).focus();
+}
 function entry() {
   return `<div class="fields">
     ${field('symbol', 'Symbol', '', 'text', 'required maxlength="32" pattern=".*\\S.*" autocapitalize="characters"')}
@@ -339,15 +348,17 @@ export function audit(p, state) {
       }</section>`,
       )
       .join('')}</div>
-      <details><summary class="loss">Delete campaign</summary><p>This permanently removes the campaign, executions and history.</p>
+      <details><summary class="loss" data-delete>Delete campaign</summary><p>This permanently removes the campaign, executions and history.</p>
       <form data-kind="delete">${submit('Confirm deletion')}</form></details>`,
   );
   if (p.status === 'OPEN') wire($('form', dialog), p, state);
 }
-export function preferences(s) {
+export function preferences(s, localAudio) {
   show(
     'Journal Settings',
-    `<form data-kind="settings"><div class="fields">
+    `<form data-kind="settings">
+    ${localAudio ? '<p>Audio changes apply in this tab. Sign in to save journal settings.</p>' : ''}
+    <div class="fields">
     ${Object.entries({
       account_capital: 'Capital ₹',
       max_stop_pct: 'Stop cap %',
@@ -367,7 +378,7 @@ export function preferences(s) {
         <input id="effects" type="range" min="0" max="100" step="1" value="${effectsVolume}">
       </label>
       <label class="check"><input type="checkbox" id="hover-sounds" ${hoverSounds ? 'checked' : ''}>Hover sounds</label>
-      ${s.sound_enabled ? `<div class="cue-preview" role="group" aria-label="Preview ${skins[skin()].name} effects">
+      ${s.sound_enabled || localAudio ? `<div class="cue-preview" role="group" aria-label="Preview ${skins[skin()].name} effects">
         <small>${skins[skin()].name} · Preview effects</small>
         ${Object.entries({ hover: 'Hover', click: 'Click', tab: 'Tab', task: 'Task', level: 'Level up' })
           .map(([key, name]) => `<button type="button" data-cue="${key}">${name}</button>`).join('')}
@@ -407,6 +418,17 @@ export function preferences(s) {
   };
   $('#effects', dialog).addEventListener('input', updatePreviews);
   $('[name=sound_enabled]', dialog).onchange = updatePreviews;
+  if (localAudio) {
+    $('form', dialog).addEventListener('input', (event) => {
+      if (!event.target.matches('[name=sound_enabled], #ambience, #effects, #hover-sounds')) return;
+      localAudio({
+        sound_enabled: $('[name=sound_enabled]', dialog).checked,
+        ambience_volume: $('#ambience', dialog).valueAsNumber,
+        effects_volume: $('#effects', dialog).valueAsNumber,
+        hover_sounds: $('#hover-sounds', dialog).checked,
+      });
+    });
+  }
   updatePreviews();
   const library = $('.soundtracks', dialog);
   library.addEventListener('toggle', () => {

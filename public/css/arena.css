@@ -87,6 +87,35 @@ header {
 .tape .tool {
   color: #ff93a4;
 }
+.session-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  border-left: 1px solid #ffffff30;
+  padding-left: 16px;
+}
+.session-badge {
+  font: 700 11px var(--mono);
+  letter-spacing: .055em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: var(--btn);
+  padding: 4px 7px;
+}
+.session-controls button {
+  min-height: 34px;
+  color: inherit;
+  font-size: 13px;
+  padding: 4px;
+}
+.login-modal {
+  width: min(400px, 94vw);
+}
+.login-modal .fields {
+  grid-template-columns: 1fr;
+}
 .top {
   height: 67px;
   gap: clamp(24px, 6vw, 102px);
@@ -1047,15 +1076,20 @@ dialog[open]::backdrop {
     gap: 6px;
   }
 }
-@media (max-width: 600px) {
-  .wrap {
-    width: calc(100% - 28px);
-  }
+@media (max-width: 850px) {
   .tape {
     height: auto;
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 0;
+  }
+  .session-controls {
+    grid-column: 1/-1;
+    grid-row: 3;
+    justify-content: space-between;
+    border: 0;
+    border-top: 1px solid #ffffff21;
+    padding: 0;
   }
   .tape .tape-item {
     border-left: 0;
@@ -1094,6 +1128,11 @@ dialog[open]::backdrop {
   .tape-scroll .tape-item:first-child {
     border: 0;
     padding-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .wrap {
+    width: calc(100% - 28px);
   }
   .actions .mode {
     padding: 4px;

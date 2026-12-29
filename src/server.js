@@ -9,6 +9,7 @@ import gamificationRoutes from './routes/gamification.js';
 import settingsRoutes from './routes/settings.js';
 import catalogRoutes from './routes/catalog.js';
 import journalRoutes from './routes/journal.js';
+import { mountAuth } from './routes/auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
@@ -26,6 +27,7 @@ app.use((_req, res, next) => {
   next();
 });
 
+mountAuth(app);
 app.use('/api/journal', journalRoutes);
 app.use(express.json({ limit: '512kb' }));
 
